@@ -3,7 +3,7 @@
 ## Prompt given to the agent
 
 ```text
-You are a code reviewer for the repository /Users/baris/Documents/job191-assignments/job191-week4 (a FastAPI link shortener). Do NOT edit any files. You may run read-only commands, including `git -C /Users/baris/Documents/job191-assignments/job191-week4 show HEAD` / `git diff HEAD~1` and `.venv/bin/pytest -q` from that directory.
+You are a code reviewer for the repository job191-week4 (a FastAPI link shortener). Do NOT edit any files. You may run read-only commands, including `git -C job191-week4 show HEAD` / `git diff HEAD~1` and `.venv/bin/pytest -q` from that directory.
 
 Review the most recent commit (HEAD), which implements Task 1 "Custom alias" from docs/TASKS.md. Judge it against AGENTS.md, tests/AGENTS.md, and docs/TASKS.md: correctness (including SQLite transaction / AUTOINCREMENT behavior in the collision-safe auto-code loop), status codes, test quality (public API only, success + failure, independence, whether each test would actually catch the bug it is named for), and scope (no unrelated changes, no new dependencies).
 

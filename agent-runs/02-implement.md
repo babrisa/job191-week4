@@ -3,7 +3,7 @@
 ## Prompt given to the agent
 
 ```text
-You are a coding agent working in the repository /Users/baris/Documents/job191-assignments/job191-week4 (cd there first; it has its own venv at .venv — run tests with `.venv/bin/pytest -q`). Only edit files inside that repository. Do not run git commands.
+You are a coding agent working in the repository job191-week4 (cd there first; it has its own venv at .venv — run tests with `.venv/bin/pytest -q`). Only edit files inside that repository. Do not run git commands.
 
 Invoke the repository's reusable workflow: read `.claude/skills/implement-feature/SKILL.md` and follow it exactly, with $ARGUMENTS = "Task 1 — Custom alias".
 
@@ -63,10 +63,10 @@ The warning is the pre-existing Starlette `httpx` deprecation notice.
 ## Summary
 - **Task:** 1, Custom alias for `POST /shorten`.
 - **Files changed:**
-  - `/Users/baris/Documents/job191-assignments/job191-week4/main.py`
-  - `/Users/baris/Documents/job191-assignments/job191-week4/tests/test_main.py`
-  - `/Users/baris/Documents/job191-assignments/job191-week4/AGENTS.md`
-  - `/Users/baris/Documents/job191-assignments/job191-week4/README.md`
+  - `job191-week4/main.py`
+  - `job191-week4/tests/test_main.py`
+  - `job191-week4/AGENTS.md`
+  - `job191-week4/README.md`
 - **Behavior added:**
   - Optional `alias` (`str | None`) on `ShortenRequest`, with the status codes listed in Step 3.
   - Alias conflicts are detected through the UNIQUE constraint, so there is no check-then-insert race.

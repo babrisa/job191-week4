@@ -30,6 +30,8 @@ before step 3 is written out.
      one failure/edge case, following `tests/AGENTS.md`.
    - Run `pytest -q` and confirm the new tests fail for the expected reason
      (not an import or syntax error).
+   - For a regression test, make sure it would fail against the buggy code
+     path it is named for, not just against a missing feature.
 
 5. **Implement the smallest change that satisfies the task.**
    - Edit `main.py` only as much as needed. Keep schema changes in `init_db()`

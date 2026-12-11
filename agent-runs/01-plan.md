@@ -3,7 +3,7 @@
 ## Prompt given to the agent
 
 ```text
-You are working in the repository at /Users/baris/Documents/job191-assignments/job191-week4 (a small FastAPI link shortener). First read its AGENTS.md, tests/AGENTS.md, main.py, tests/test_main.py and docs/TASKS.md.
+You are working in the repository at job191-week4 (a small FastAPI link shortener). First read its AGENTS.md, tests/AGENTS.md, main.py, tests/test_main.py and docs/TASKS.md.
 
 Inspect task 1 (Custom alias) in docs/TASKS.md and propose an implementation plan. Do not edit any files. List the expected behavior (requests, responses, status codes), edge cases (including how a custom alias could collide with auto-generated base62 codes or with route paths), affected files, and the tests you would add. Return the plan as markdown.
 ```
@@ -75,13 +75,13 @@ I read AGENTS.md, tests/AGENTS.md, main.py, tests/test_main.py and docs/TASKS.md
 
 ## Affected files
 
-- `/Users/baris/Documents/job191-assignments/job191-week4/main.py` (the only code change):
+- `job191-week4/main.py` (the only code change):
   - Add `alias: str | None = None` to `ShortenRequest`.
   - Add the `ALIAS_RE` and `RESERVED_ALIASES` constants.
   - Alias branch: validate the URL, then the alias (400, then reserved), then `INSERT INTO links (code, url) VALUES (?, ?)`. Map `IntegrityError` to `HTTPException(409)`. Keep parameterized SQL.
   - Auto branch: make it collision-safe as in edge case 1.
-- `/Users/baris/Documents/job191-assignments/job191-week4/tests/test_main.py`: new tests.
-- `/Users/baris/Documents/job191-assignments/job191-week4/AGENTS.md` and `README.md`: update the `POST /shorten` contract line to show the optional `alias`. Optional but recommended.
+- `job191-week4/tests/test_main.py`: new tests.
+- `job191-week4/AGENTS.md` and `README.md`: update the `POST /shorten` contract line to show the optional `alias`. Optional but recommended.
 - Not touched: `requirements.txt` (no new dependencies) and `links.db`.
 
 ## Tests to add
@@ -123,7 +123,7 @@ All tests use only `TestClient`, unique aliases from `uuid4().hex[:8]`, and `fol
 - The reserved set must be kept in sync as routes are added, for example Task 2's `/stats/...`.
 
 ### Critical Files for Implementation
-- /Users/baris/Documents/job191-assignments/job191-week4/main.py
-- /Users/baris/Documents/job191-assignments/job191-week4/tests/test_main.py
-- /Users/baris/Documents/job191-assignments/job191-week4/AGENTS.md
-- /Users/baris/Documents/job191-assignments/job191-week4/README.md
+- job191-week4/main.py
+- job191-week4/tests/test_main.py
+- job191-week4/AGENTS.md
+- job191-week4/README.md

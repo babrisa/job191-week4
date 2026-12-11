@@ -9,6 +9,7 @@ Run:
 Test:
     pytest
 """
+import re
 import sqlite3
 import string
 from contextlib import closing
@@ -20,6 +21,10 @@ from pydantic import BaseModel
 
 DB_PATH = Path(__file__).parent / "links.db"
 ALPHABET = string.ascii_letters + string.digits
+
+ALIAS_RE = re.compile(r"[A-Za-z0-9_-]{1,32}")
+RESERVED_ALIASES = {"shorten", "docs", "redoc", "openapi.json", "stats", "favicon.ico"}
+MAX_AUTO_ATTEMPTS = 1000
 
 app = FastAPI(title="Link Shortener")
 
@@ -59,19 +64,43 @@ def encode(n: int) -> str:
 
 class ShortenRequest(BaseModel):
     url: str
+    alias: str | None = None
 
 
 @app.post("/shorten")
 def shorten(req: ShortenRequest):
     if not req.url.startswith(("http://", "https://")):
         raise HTTPException(status_code=400, detail="url must start with http:// or https://")
+    if req.alias is not None:
+        if not ALIAS_RE.fullmatch(req.alias):
+            raise HTTPException(
+                status_code=400,
+                detail="alias must be 1-32 characters of letters, digits, '_' or '-'",
+            )
+        if req.alias.lower() in RESERVED_ALIASES:
+            raise HTTPException(status_code=409, detail="alias is reserved")
+        with closing(get_db()) as conn:
+            try:
+                conn.execute("INSERT INTO links (code, url) VALUES (?, ?)", (req.alias, req.url))
+                conn.commit()
+            except sqlite3.IntegrityError:
+                raise HTTPException(status_code=409, detail="alias already in use")
+        return {"code": req.alias, "short_url": f"/{req.alias}"}
     with closing(get_db()) as conn:
-        cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
-        row_id = cur.lastrowid
-        code = encode(row_id)
-        conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
-        conn.commit()
-    return {"code": code, "short_url": f"/{code}"}
+        for _ in range(MAX_AUTO_ATTEMPTS):
+            cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
+            row_id = cur.lastrowid
+            code = encode(row_id)
+            try:
+                conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
+            except sqlite3.IntegrityError:
+                # code already claimed as a custom alias: drop this id and try the next
+                conn.execute("DELETE FROM links WHERE id = ?", (row_id,))
+                continue
+            conn.commit()
+            return {"code": code, "short_url": f"/{code}"}
+        conn.rollback()
+    raise HTTPException(status_code=500, detail="could not generate a free code")
 
 
 @app.get("/{code}")

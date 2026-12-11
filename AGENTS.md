@@ -2,7 +2,7 @@
 
 ## What this is
 A tiny FastAPI + SQLite service that turns long URLs into short codes.
-- `POST /shorten` `{"url": "https://..."}` → `{"code": "b", "short_url": "/b"}`
+- `POST /shorten` `{"url": "https://...", "alias": "my-link"}` (`alias` optional: 1-32 chars of `[A-Za-z0-9_-]`, case-sensitive) → `{"code": "b", "short_url": "/b"}`; `409` if the alias is taken or reserved
 - `GET /{code}` → `307` redirect to the stored URL, `404` if the code is unknown
 
 ## Where things are

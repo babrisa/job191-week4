@@ -23,8 +23,9 @@ DB_PATH = Path(__file__).parent / "links.db"
 ALPHABET = string.ascii_letters + string.digits
 
 ALIAS_RE = re.compile(r"[A-Za-z0-9_-]{1,32}")
-RESERVED_ALIASES = {"shorten", "docs", "redoc", "openapi.json", "stats", "favicon.ico"}
-MAX_AUTO_ATTEMPTS = 1000
+# Single-segment paths the app serves (or will, for task 2). Case-sensitive like routes.
+RESERVED_ALIASES = {"shorten", "docs", "redoc", "stats"}
+MAX_AUTO_ATTEMPTS = 1000  # defensive bound; each alias can block at most one id
 
 app = FastAPI(title="Link Shortener")
 
@@ -77,7 +78,7 @@ def shorten(req: ShortenRequest):
                 status_code=400,
                 detail="alias must be 1-32 characters of letters, digits, '_' or '-'",
             )
-        if req.alias.lower() in RESERVED_ALIASES:
+        if req.alias in RESERVED_ALIASES:
             raise HTTPException(status_code=409, detail="alias is reserved")
         with closing(get_db()) as conn:
             try:

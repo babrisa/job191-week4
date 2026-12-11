@@ -83,7 +83,7 @@ def test_alias_max_length_is_accepted():
     assert r.json()["code"] == alias
 
 
-@pytest.mark.parametrize("name", ["shorten", "docs", "redoc", "stats", "DOCS"])
+@pytest.mark.parametrize("name", ["shorten", "docs", "redoc", "stats"])
 def test_alias_reserved_name_returns_409(name):
     r = client.post("/shorten", json={"url": "https://example.com", "alias": name})
     assert r.status_code == 409
@@ -135,8 +135,11 @@ def test_auto_code_skips_alias_that_collides_with_next_id():
             out = alphabet[r] + out
         return out or alphabet[0]
 
+    # Base62 is re-implemented here on purpose: tests may not import private helpers.
+    # The alias row itself consumes id N+1, so the next *auto* row gets id N+2;
+    # claiming enc(N+2) as an alias forces a real collision on that next auto code.
     current = client.post("/shorten", json={"url": "https://example.com/c0"}).json()["code"]
-    next_code = enc(decode(current) + 1)
+    next_code = enc(decode(current) + 2)
     claim = client.post("/shorten", json={"url": "https://example.com/mine", "alias": next_code})
     assert claim.status_code == 200
     auto = client.post("/shorten", json={"url": "https://example.com/auto"})
